@@ -51,11 +51,14 @@ node cli.js sample | node cli.js solve -
 node cli.js receipts
 node cli.js events | node cli.js receipts -
 node --test test/routes.test.js
+node choices.js
 python reference.py | node check.js
 python -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
 Usa [la interfaz local](http://127.0.0.1:8080/). `sample` imprime el contrato de ruta como JSON y `events` el de viajes. Los comandos que terminan en `-` aceptan esas estructuras por entrada estándar. Los ejemplos solo utilizan identificadores ficticios. Separa los datos de práctica de cualquier operación real.
+
+En el navegador, las 168 combinaciones de los tres selectores producen 36 recomendaciones individuales de cambio de capacidad u horario. Comprobé que se pueden seleccionar y que al hacerlo se reproduce la ruta propuesta. En cinco casos con tránsito de tres minutos y salida a las 09:30, el último horario viable es 09:28. Añadí esa opción al selector después de probarlo.
 
 Las 42 pruebas cubren ventanas exactas, capacidad de salida, regresos, empates, repeticiones y expedientes contradictorios. Comparé además el número de rutas válidas, los empates y el óptimo con otra implementación en Python en 480 escenarios de los mismos seis puntos. Cada una inspeccionó 345,600 órdenes. Coincidieron en las 480 comparaciones. Había solución en 218 escenarios, 66 tenían empate óptimo y recorrer por proximidad cumplía en 42. En los otros 176 con solución, la proximidad fallaba pese a igualar el tiempo de traslado de la opción válida. Son variaciones deliberadas de un mismo problema.
 
