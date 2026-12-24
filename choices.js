@@ -13,11 +13,14 @@ function options(id){
  return values
 }
 const choices={delay:options('delay'),capacity:options('capacity'),minutesPerBlock:options('block')}
-let scenarios=0,suggestions=0
+let scenarios=0,suggestions=0,near=0,feasible=0
 const repairs={}
 for(const delay of choices.delay)for(const capacity of choices.capacity)for(const minutesPerBlock of choices.minutesPerBlock){
  const cfg={...base,delay,capacity,minutesPerBlock}
  scenarios++
+ const result=solve(cfg)
+ if(result.best)feasible++
+ if(result.nearest.feasible)near++
  for(const r of recovery(cfg)){
   const key=r.attribute+'='+r.value
   assert.ok(choices[r.attribute].includes(r.value),key+' cannot be selected')
@@ -28,4 +31,4 @@ for(const delay of choices.delay)for(const capacity of choices.capacity)for(cons
   repairs[key]=(repairs[key]??0)+1
  }
 }
-console.log(JSON.stringify({scenarios,suggestions,repairs}))
+console.log(JSON.stringify({scenarios,feasible,near,suggestions,repairs}))
