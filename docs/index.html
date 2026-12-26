@@ -1,53 +1,74 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-MX">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; form-action 'none'; object-src 'none'; connect-src 'none'; base-uri 'none'">
 <title>Rutas con horario · Reparto y envases de regreso</title>
-<meta name="description" content="Explora un reparto de seis paradas con entregas y devoluciones. Cambia la hora, contrasta el criterio de proximidad y revisa qué comprobantes faltan al regresar.">
+<meta name="description" content="Seis paradas, 720 recorridos. Planificación del reparto según hora de cierre, envases de regreso y capacidad de la unidad.">
 <link rel="stylesheet" href="trip.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
+<button type="button" class="skip" id="skip">Ir al contenido</button>
 <header><div class="wrap head">
   <a class="brand" href="#ruta"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M8 10h14a6 6 0 0 1 0 12H13a5 5 0 0 0 0 10h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="10" r="4" fill="currentColor"/><path d="m22 28 5 4-5 4" stroke="currentColor" stroke-width="2.5"/></svg>Rutas con horario</a>
-  <nav><a href="#ruta" id="tripLink">Ruta</a><a href="#pruebas" id="proofLink">Comprobantes</a></nav>
+  <nav><a href="#ruta" id="tripLink">Ruta</a><a href="#turno" id="settingsLink">Planificar</a><a href="#pruebas" id="proofLink">Comprobantes</a></nav>
 </div></header>
-<main class="wrap">
+<main class="wrap" id="work" tabindex="-1">
   <section id="trip">
-    <div class="intro">
-      <div><p class="cap">UNIDAD 01 &nbsp; / &nbsp; REPARTO LOCAL</p>
-      <h1>Seis paradas, un regreso</h1>
-      <p>Entrega los envases llenos y recoge los vacíos antes de que cierre cada punto.</p></div>
-      <button id="reset">Restablecer ↺</button>
+    <section class="voyage" aria-labelledby="pilot">
+      <div class="district">
+        <svg id="dashMap" viewBox="0 0 614 411" role="group" aria-labelledby="plainTitle plainDesc">
+          <title id="plainTitle">Recorrido y hora de entrega</title>
+          <desc id="plainDesc">Seis paradas y una base de salida.</desc>
+          <image x="-614" y="-480" width="1842" height="1440" href="calles.svg" aria-hidden="true"/>
+          <g id="legs"></g>
+          <g id="pins"></g>
+        </svg>
+      </div>
+      <div class="navigation">
+        <h1 id="pilot">Regreso a la base</h1>
+        <div aria-live="polite" class="eta">
+          <strong id="eta">11:42</strong>
+          <p id="verdict">Las seis entregas caben en el turno.</p>
+        </div>
+        <button type="button" id="switchRoute">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M5 15V8q0-2 2-2h5m7 3v7q0 2-2 2h-5M8 15l8-7"/></svg>
+          <span id="switchCopy">Comparar por cercanía</span>
+        </button>
+      </div>
+      <div class="visit" id="visit" aria-live="polite">
+        <span id="sign">D</span>
+        <div><strong id="stopName">Depósito</strong><div id="nHours"><span id="arrival"></span><span id="slack"></span></div></div>
+      </div>
+    </section>
+
+    <div class="intro" id="turno" tabindex="-1">
+      <div>
+      <h2>Reparto de envases</h2>
+      <p>Seis paradas con entrega y recolección. Regreso a la base a más tardar a las 12:30.</p></div>
+      <div class="score"><strong id="viable">3</strong><div><span id="pathLabel">rutas viables</span><br><small>de 720 posibles</small></div></div>
     </div>
     <section class="settings" aria-label="Condiciones">
       <label>Hora de salida<select id="delay"><option value="0">09:00</option><option value="5">09:05</option><option value="9">09:09</option><option value="10">09:10</option><option value="15">09:15</option><option value="28">09:28</option><option value="30">09:30</option></select></label>
       <label>Capacidad<select id="capacity"><option value="22">22 espacios</option><option value="24">24 espacios</option><option value="25">25 espacios</option><option value="26" selected>26 espacios</option><option value="29">29 espacios</option><option value="32">32 espacios</option></select></label>
       <label>Tránsito estimado<select id="block"><option value="2">2 min por tramo</option><option value="3">3 min por tramo</option><option value="4" selected>4 min por tramo</option><option value="5">5 min por tramo</option><option value="6">6 min por tramo</option></select></label>
-      <div class="mode" role="group" aria-label="Orden de visita"><button id="best" aria-pressed="true">Comparar todo</button><button id="near" aria-pressed="false">Ir al más cercano</button></div>
+      <div class="mode" role="group" aria-label="Orden de visita"><button id="best" aria-pressed="true">Comparar rutas</button><button id="near" aria-pressed="false">Por cercanía</button></div>
+      <button id="reset">Restablecer</button>
     </section>
     <div id="alert" role="status" hidden></div>
     <div class="board">
       <section class="mapPanel" aria-labelledby="mapTitle">
-        <div class="heading"><h2 id="mapTitle">Orden de visita</h2><span class="legend">Plano ficticio</span></div>
-        <svg id="map" viewBox="0 0 614 411" role="img" aria-labelledby="title desc">
-          <title id="title">Recorrido en una cuadrícula inventada</title>
+        <div class="heading"><h2 id="mapTitle">Orden de visita</h2><span class="legend">Línea discontinua al regreso</span></div>
+        <svg id="map" viewBox="0 0 614 411" role="group" aria-labelledby="title desc">
+          <title id="title">Ruta de la unidad 01</title>
           <desc id="desc">Cada letra corresponde a una parada.</desc>
-          <defs>
-            <pattern id="city" width="78" height="64" x="71" y="43" patternUnits="userSpaceOnUse">
-              <rect x="6" y="6" width="34" height="52" rx="4" fill="#dfe5e8"/><rect x="44" y="6" width="28" height="22" rx="4" fill="#dce3e6"/><rect x="44" y="32" width="28" height="26" rx="4" fill="#e3e8e9"/>
-            </pattern>
-          </defs>
-          <rect width="614" height="411" fill="#f7f8f6"/>
-          <rect width="614" height="411" fill="url(#city)"/>
-          <path d="M-8 296C133 324 163 244 175 190S285 98 372 129 530 54 628 101" stroke="#b2dbeb" fill="none" stroke-width="17"/>
-          <g fill="#c5dfc8"><rect x="234" y="242" width="64" height="50" rx="5"/><rect x="468" y="114" width="64" height="49" rx="5"/><rect x="79" y="51" width="64" height="50" rx="5"/></g>
+          <image x="-614" y="-480" width="1842" height="1440" href="calles.svg" aria-hidden="true"/>
           <g id="roads"></g><g id="stops"></g>
         </svg>
-        <div id="sequence" aria-label="Secuencia"></div>
+        <div id="sequence" role="group" aria-label="Secuencia de paradas"></div>
       </section>
       <section class="schedule" aria-labelledby="schedTitle">
         <div class="heading"><h2 id="schedTitle">Hoja de ruta</h2><span class="flag" id="feasible"></span></div>
@@ -60,24 +81,24 @@
         <div class="tab" id="tableWrap">
           <table><thead><tr><th>Parada</th><th>Termina</th><th>Cierra</th><th>Entrega</th><th>Recoge</th><th>Carga</th></tr></thead><tbody id="schedule"></tbody></table>
         </div>
-        <div id="inspect"></div>
+        <div id="inspect" role="status"></div>
       </section>
     </div>
     <div class="summaryCard">
       <h2 id="compare">Criterios</h2>
       <p id="baseline"></p>
-      <details><summary>Ver supuestos y límites</summary>
+      <details><summary>Método de cálculo</summary>
         <p>El vehículo sale de la base a las 09:00 o más tarde. Debe terminar en cada parada dentro de su horario y volver antes de las 12:30 o a esa hora. Entrega antes de recoger. Cada envase, vacío o lleno, ocupa un lugar.</p>
-        <p>El plano representa distancias en una cuadrícula. Cada movimiento añade dos minutos fijos más la distancia horizontal y vertical en tramos, multiplicada por el tiempo estimado. Las líneas son esquemáticas. No consulto calles, tráfico real ni ubicaciones.</p>
-        <p>Comparo los 720 órdenes completos. Entre los viables elijo menos minutos de traslado, después el primer regreso y finalmente el orden alfabético. Los motivos de descarte se pueden superponer.</p>
+        <p>Tracé seis puntos en una cuadrícula y asigné a cada parada una franja horaria, una carga de salida y una cantidad de retornos. Para cada traslado sumo dos minutos fijos y multiplico los tramos horizontales y verticales por el tiempo elegido. El plano representa las distancias entre los puntos sin incorporar tránsito en vivo.</p>
+        <p>Calculo las 720 secuencias completas. Entre los recorridos viables elijo menos minutos de traslado, después el primer regreso y finalmente el orden alfabético. Los motivos de descarte se pueden superponer.</p>
       </details>
     </div>
   </section>
   <section id="proof" hidden>
     <div class="intro">
-      <div><p class="cap">CONTROL AL REGRESO &nbsp; / &nbsp; OTRO LOTE DE PRUEBA</p>
-      <h1>¿Qué falta para cerrar?</h1>
-      <p>Revisa 16 viajes ficticios. Cada registro indica si existe evidencia. No contiene fotografías ni firmas.</p></div>
+      <div>
+      <h1>Comprobantes de viaje</h1>
+      <p>Dieciséis viajes con registro de carga, entrega, acuse y devolución de envases.</p></div>
       <label>Intervalo máximo<select id="period"><option value="30">30 minutos</option><option value="45">45 minutos</option><option value="60">60 minutos</option></select></label>
     </div>
     <div class="summary proofSummary" aria-live="polite">
@@ -87,7 +108,7 @@
       <div><p>Repeticiones</p><strong id="dups"></strong></div>
     </div>
     <div class="board proofBoard">
-      <section class="mapPanel"><div class="heading"><h2>Viajes</h2><span class="legend">Elige un folio</span></div><div id="options"></div></section>
+      <section class="mapPanel"><div class="heading"><h2>Viajes</h2><span class="legend">16 folios</span></div><div id="options"></div></section>
       <section class="schedule">
         <div class="heading"><h2 id="folio"></h2><span class="flag" id="done"></span></div>
         <div id="cause" role="status"></div>
@@ -98,10 +119,10 @@
     </div>
     <div class="summaryCard"><h2>Un acuse no explica una diferencia de inventario</h2>
       <p>El control exige una carga, una entrega y dos evidencias distintas. Cuando se esperan retornos, revisa también cuántos volvieron y cuántos llegaron dañados. Un intervalo largo sin novedades merece revisión, aunque se haya entregado todo.</p>
-      <p>Los 16 viajes son distintos de las seis paradas de la vista de ruta. Cambiar el intervalo modifica la regla de esta práctica. No registra actividad externa ni autoriza cobros.</p>
+      <p>Para revisar la documentación generé un segundo registro de 16 viajes, independiente del plano de seis paradas. Conté la presencia de cada comprobante sin guardar fotografías ni firmas.</p>
     </div>
   </section>
-  <footer><span>Datos de práctica · Horario local</span><a id="switch" href="#pruebas">Ver comprobantes →</a></footer>
+  <footer><span>Erick Hernández · Horario local</span><a href="https://github.com/ErickHdez616/rutas-con-horario">Código y cálculos</a><a id="switch" href="#pruebas">Ver comprobantes →</a></footer>
 </main>
 <noscript>Para comparar las seis paradas, activa JavaScript.</noscript>
 </body>

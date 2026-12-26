@@ -2,18 +2,13 @@
 
 [Comparar recorridos](https://erickhdez616.github.io/rutas-con-horario/) · [Revisar comprobantes](https://erickhdez616.github.io/rutas-con-horario/#pruebas) · [English summary](#english-summary)
 
-¿Qué pasa si una unidad sale con 24 envases y recoge siete vacíos en la primera parada? Si solo entrega dos, la siguiente carga sería de 29. Con 26 espacios ya hay un problema, incluso si todavía hay tiempo.
+La parada más próxima recibe dos envases llenos y devuelve siete vacíos. Si salgo con 24 envases, me quedarían 29 a bordo en una unidad de 26 espacios. Por eso incorporé la carga de regreso al cálculo de cada tramo.
 
-Construí dos ejercicios con datos ficticios para que alguien de operaciones pueda cuestionar una ruta antes de autorizarla y revisar un expediente al regreso. Usé asistencia de IA durante el desarrollo. El cálculo funciona localmente con reglas explícitas.
+[![Plano de reparto con el recorrido y las horas de cierre](preview.jpg)](https://erickhdez616.github.io/rutas-con-horario/)
 
-![Mapa esquemático y hoja con el último minuto de recepción de cada parada](preview.jpg)
+## Tres rutas de 720
 
-## El ensayo de seis paradas
-
-1. Pulsa **Ir al más cercano**. Revisa la primera carga y el cierre del punto D.
-2. Pulsa **Comparar todo** y elige D. Hay tres minutos de margen. Las letras en la parte inferior del plano cambian el detalle bajo la tabla.
-3. Cambia la salida a las 09:05. Solo queda una secuencia posible. A las 09:10 no queda ninguna con 26 espacios. Adelantar un minuto o conseguir 29 espacios resuelve este ejemplo. Cada cambio requiere confirmación de la persona responsable.
-4. Restablece y cambia a 22 espacios. Faltan dos desde la base.
+Con salida a las 09:00 y cuatro minutos por tramo, solo tres secuencias cumplen las condiciones. Dos vuelven a las 11:42 con el mismo tiempo en camino. En la ruta elegida, el servicio en el depósito termina apenas tres minutos antes de cerrar.
 
 |A las 09:00|Proximidad|Mejor orden factible|
 |---|---:|---:|
@@ -24,25 +19,25 @@ Construí dos ejercicios con datos ficticios para que alguien de operaciones pue
 |Fin de servicio en D, que cierra a las 10:15|10:31|10:12|
 |Regreso con 19 envases|11:51|11:42|
 
-El ejemplo muestra por qué cuidar los horarios y la capacidad aunque el tiempo al volante coincida. Los nueve minutos de diferencia son espera simulada. Para medir el valor real pediría al responsable comparar recorridos en paralelo y contar incumplimientos, viajes extraordinarios y minutos de revisión, con fechas y volúmenes equivalentes.
+Los nueve minutos de diferencia corresponden a la espera. Ambas secuencias recorren la misma distancia. Con salida a las 09:05 queda una sola ruta viable. A las 09:10 ya hace falta adelantar la salida un minuto o disponer de 29 espacios.
 
 ## Reglas del recorrido
 
 - Una unidad, una salida, todas las entregas cargadas desde el principio y una visita a cada punto. Se descarga antes de recoger. Cada envase usa un espacio. No se modelan peso ni peligros de la carga.
 - Los minutos se cuentan desde las 09:00. El regreso debe ocurrir hasta las 12:30 inclusive. Se puede esperar a que abra un punto y hay que terminar antes o al cierre. Cada trayecto usa la distancia por cuadrícula multiplicada por los minutos por tramo, más dos minutos fijos, incluso al volver.
-- Pruebo todos los órdenes de una a siete paradas. Descarto los que fallan. Primero minimizo el traslado, luego la hora de regreso y finalmente uso orden alfabético para desempatar. En el caso inicial sirven tres de 720 y dos empatan en los primeros dos criterios. Los motivos de descarte se pueden superponer.
+- Enumero los órdenes de una a siete paradas. Descarto los que fallan. Primero minimizo el traslado, luego la hora de regreso y finalmente uso orden alfabético para desempatar. Los motivos de descarte se pueden superponer.
 - Si ninguna cumple, busco por separado la menor anticipación hasta las 09:00 y la menor ampliación de capacidad hasta diez espacios extra. Pueden existir otros cambios fuera de ese rango.
-- El plano es esquemático. Las líneas pueden superponerse y el número pequeño marca el turno de visita. En una operación real habría que medir la matriz de tiempos por franja, restricciones de circulación, pausas, tráfico y dimensiones del vehículo. Este ejercicio no proporciona navegación.
+- Construí una cuadrícula de seis paradas y asigné horarios y cantidades a cada una. El número junto a la letra indica el turno de visita. Para planificar con direcciones reales harían falta tiempos medidos por franja horaria, dimensiones del vehículo, pausas y restricciones de circulación.
 
 ## Después de la entrega
 
-El segundo ejercicio es un lote **independiente** de 16 expedientes. Verifico cantidades de salida y retorno, daño, secuencia, acuse, foto y el mayor intervalo entre carga, actualizaciones y descarga. Por cada viaje, una repetición idéntica del mismo identificador se omite. Si el contenido cambia, retiro las versiones en conflicto y pido revisión.
+Para revisar comprobantes preparé un lote separado de 16 expedientes de entrega. Verifico cantidades de salida y retorno, daño, secuencia, acuse, foto y el mayor intervalo entre carga, actualizaciones y descarga. Por cada viaje, una repetición idéntica del mismo identificador se omite. Si el contenido cambia, retiro las versiones en conflicto y pido revisión.
 
-Con un máximo de 30 minutos, cuatro expedientes pasan los controles y 12 se detienen. Se omiten dos repeticiones. V07 tiene acuse y foto registrados, pero hubo una hora sin actualización. Si cambias el máximo a 60, pasan seis. V05 sigue con un envase faltante. El umbral es una condición de prueba. Un registro de presencia no acredita la autenticidad de una foto o firma. No se envían avisos ni se autorizan pagos.
+Con un máximo de 30 minutos, cuatro expedientes pasan los controles y 12 se detienen. Se omiten dos repeticiones. V07 tiene acuse y foto registrados, pero hubo una hora sin actualización. Si cambias el máximo a 60, pasan seis. V05 sigue con un envase faltante. El límite es configurable. Los registros documentan la presencia de cada comprobante. La revisión de autenticidad de una foto o firma queda fuera del cálculo.
 
-## Reproducir sin credenciales
+## Cálculo independiente
 
-Requiere Node.js 22 o posterior. Para la segunda implementación utilicé Python 3.11. Ambos ejecutan el ejemplo sin instalar librerías.
+Requiere Node.js 22 o posterior. Para la segunda implementación utilicé Python 3.11. Desarrollé el planificador con asistencia de IA y verifiqué el cálculo con una implementación independiente. Ambos programas se ejecutan sin dependencias externas.
 
 ```sh
 node cli.js
@@ -56,14 +51,14 @@ python reference.py | node check.js
 python -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
-Usa [la interfaz local](http://127.0.0.1:8080/). `sample` imprime el contrato de ruta como JSON y `events` el de viajes. Los comandos que terminan en `-` aceptan esas estructuras por entrada estándar. Los ejemplos solo utilizan identificadores ficticios. Separa los datos de práctica de cualquier operación real.
+Usa [la interfaz local](http://127.0.0.1:8080/). `sample` imprime el contrato de ruta como JSON y `events` el de viajes. Los comandos que terminan en `-` aceptan esas estructuras por entrada estándar. Los datos de partida están en [base.js](docs/base.js) y los expedientes en [ledger.js](docs/ledger.js).
 
-En el navegador, las 210 combinaciones de los tres selectores producen 43 recomendaciones individuales de cambio de capacidad u horario. Comprobé que se pueden seleccionar y que al hacerlo se reproduce la ruta propuesta. En cinco casos con tránsito de tres minutos y salida a las 09:30, el último horario viable es 09:28. Añadí esa opción al selector después de probarlo.
+En el navegador, las 210 combinaciones de los tres selectores producen 43 recomendaciones individuales de cambio de capacidad u horario. Comprobé que se pueden seleccionar y que al hacerlo se reproduce la ruta propuesta. En cinco casos con tránsito de tres minutos y salida a las 09:30, el último horario viable es 09:28. Incluí las 09:28 en el selector para que ese resultado se pueda aplicar.
 
-Las 42 pruebas cubren ventanas exactas, capacidad de salida, regresos, empates, repeticiones y expedientes contradictorios. Comparé además el número de rutas válidas, los empates y el óptimo con otra implementación en Python en 480 escenarios de los mismos seis puntos. Cada una inspeccionó 345,600 órdenes. Coincidieron en las 480 comparaciones. Había solución en 218 escenarios, 66 tenían empate óptimo y recorrer por proximidad cumplía en 42. En los otros 176 con solución, la proximidad fallaba pese a igualar el tiempo de traslado de la opción válida. En los 42 éxitos por cercanía el tránsito era de dos minutos por tramo. Los 480 escenarios del ensayo por consola y los 210 de la interfaz son muestras diferentes. Son variaciones deliberadas de un mismo problema.
+Las 42 comprobaciones automatizadas cubren ventanas exactas, capacidad de salida, regresos, empates, repeticiones y expedientes contradictorios. Comparé además el número de rutas válidas, los empates y el óptimo con otra implementación en Python en 480 escenarios de los mismos seis puntos. Cada una inspeccionó 345,600 órdenes. Coincidieron en las 480 comparaciones. Había solución en 218 escenarios, 66 tenían empate óptimo y recorrer por proximidad cumplía en 42. En los otros 176 con solución, la proximidad fallaba pese a igualar el tiempo de traslado de la opción válida. En los 42 éxitos por cercanía el tránsito era de dos minutos por tramo. La consola compara 480 configuraciones y la interfaz ofrece 210. Ambos conjuntos proceden del mismo plano.
 
-**Prueba favorable para la ruta por cercanía.** Con salida 09:00, 29 espacios y 2 minutos por tramo, los dos métodos cumplen con 62 minutos en movimiento. La cercanía regresa a las 11:05 y la alternativa BDCFEA a las 10:54. En el selector del navegador la cercanía cumple en ocho configuraciones.
+**Cuándo funciona la cercanía.** Con salida 09:00, 29 espacios y 2 minutos por tramo, los dos métodos cumplen con 62 minutos en movimiento. La cercanía regresa a las 11:05 y la alternativa BDCFEA a las 10:54. En el selector del navegador la cercanía cumple en ocho configuraciones.
 
 ## English summary
 
-I built a small, exact route planner for returnable packaging and a separate proof-of-delivery review exercise. In the synthetic example, ordering by distance overloads the van and finishes at stop D sixteen minutes late. A feasible sequence uses the same driving time and meets all six windows. The browser lets a dispatcher inspect each handoff and change assumptions. The second screen shows which records require a human check. No addresses, live tracking, signatures or external requests are needed.
+I built a route planner that accounts for the empty containers picked up at each stop. In the grid I designed, three of the 720 possible routes meet both the load and delivery constraints. Two return at 11:42. The nearest-stop strategy requires the same 110 minutes of driving, yet overloads the van and finishes 16 minutes after the depot closes. A separate view checks delivery records for missing receipts, damaged containers and long gaps between updates.
